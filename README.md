@@ -28,39 +28,24 @@ When active, Claude understands the full Anvil recipe format and will:
 The skill will be available only when Claude Code is opened inside that project directory.
 
 ```bash
-# From the root of your project
-mkdir -p .claude/skills/openadmet-anvil
-cp /path/to/openadmet-anvil-skill/SKILL.md .claude/skills/openadmet-anvil/SKILL.md
-```
-
-Or clone this repo and copy in one step:
-
-```bash
 git clone https://github.com/OpenADMET/openadmet-anvil-skill /tmp/openadmet-anvil-skill
 mkdir -p .claude/skills/openadmet-anvil
-cp /tmp/openadmet-anvil-skill/SKILL.md .claude/skills/openadmet-anvil/SKILL.md
+cp /tmp/openadmet-anvil-skill/*.md .claude/skills/openadmet-anvil/
 ```
 
 Commit the `.claude/skills/` directory so the whole team gets the skill automatically:
 
 ```bash
-git add .claude/skills/openadmet-anvil/SKILL.md
+git add .claude/skills/openadmet-anvil/
 git commit -m "Add OpenADMET Anvil Claude Code skill"
 ```
 
 ### Option 2 — Global (available in all your projects)
 
 ```bash
-mkdir -p ~/.claude/skills/openadmet-anvil
-cp /path/to/openadmet-anvil-skill/SKILL.md ~/.claude/skills/openadmet-anvil/SKILL.md
-```
-
-Or clone and install in one step:
-
-```bash
 git clone https://github.com/OpenADMET/openadmet-anvil-skill /tmp/openadmet-anvil-skill
 mkdir -p ~/.claude/skills/openadmet-anvil
-cp /tmp/openadmet-anvil-skill/SKILL.md ~/.claude/skills/openadmet-anvil/SKILL.md
+cp /tmp/openadmet-anvil-skill/*.md ~/.claude/skills/openadmet-anvil/
 ```
 
 Global skills are not committed to any repository — they live only on your machine.
@@ -70,9 +55,9 @@ Global skills are not committed to any repository — they live only on your mac
 ```bash
 # Pull latest and re-copy to whichever location you installed to
 git -C /tmp/openadmet-anvil-skill pull
-cp /tmp/openadmet-anvil-skill/SKILL.md ~/.claude/skills/openadmet-anvil/SKILL.md
+cp /tmp/openadmet-anvil-skill/*.md ~/.claude/skills/openadmet-anvil/
 # or for project-level:
-# cp /tmp/openadmet-anvil-skill/SKILL.md .claude/skills/openadmet-anvil/SKILL.md
+# cp /tmp/openadmet-anvil-skill/*.md .claude/skills/openadmet-anvil/
 ```
 
 ---
@@ -101,8 +86,12 @@ Or just describe what you want — Claude will trigger the skill when the reques
 
 ```
 openadmet-anvil-skill/
-├── SKILL.md      # the skill — copy this into your project to install
-└── README.md     # this file
+├── SKILL.md                # main skill — entry point
+├── dl_hyperparameters.md   # ChemPropModel / LightningTrainer params + optimus-prime fetch
+├── fine_tuning.md          # param_path/serial_path and from_foundation fine-tuning
+├── production_models.md    # no-split training for deployment
+├── inference.md            # openadmet predict CLI and Python API
+└── README.md               # this file
 ```
 
 ---
