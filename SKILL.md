@@ -14,6 +14,7 @@ The Anvil workflow is OpenADMET's YAML-driven ML pipeline for training molecular
 - [`production_models.md`](production_models.md) — No-split training for deployment
 - [`inference.md`](inference.md) — `openadmet predict` CLI and Python API
 - [`model_comparison.md`](model_comparison.md) — Training multiple variants and `openadmet compare` (statistical tests)
+- [`docker.md`](docker.md) — Running Anvil in the official Docker image (`ghcr.io/openadmet/openadmet-models:main`)
 
 ## Step 1 — Gather Requirements
 
