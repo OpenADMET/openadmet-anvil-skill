@@ -90,7 +90,7 @@ In each recipe, `data:`, `procedure.split:`, and `report.eval:` are **copy-paste
 
 ## Step 1 — Train each variant
 
-Run `openadmet anvil` for each recipe. Use a consistent `--output-dir` prefix and informative `--tag` so outputs are easy to find:
+Run `openadmet anvil` for each recipe **sequentially — do not launch runs in parallel**. Training is already internally parallelised (CPU cores for sklearn, GPU threads for DL); launching multiple runs simultaneously will cause resource contention and slow everything down rather than speeding it up.
 
 ```bash
 openadmet anvil --recipe-path lgbm_recipe.yaml   --output-dir comparison/lgbm   --tag openadmet-cyp3a4-lgbm
