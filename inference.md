@@ -13,14 +13,16 @@ For each model and task loaded:
 
 ## CLI
 
+**Use `--accelerator gpu` whenever a GPU is available** — DL model inference is significantly faster on GPU, especially for large compound libraries or ensemble models. Fall back to `cpu` only if no GPU is present. Sklearn models ignore this flag.
+
 ```bash
-# Single model, CSV input
+# Single model, CSV input — GPU recommended
 openadmet predict \
   --input-path compounds.csv \
   --input-col OPENADMET_SMILES \
   --model-dir anvil_training_2025-06-13_a1b2c3 \
   --output-csv predictions.csv \
-  --accelerator cpu   # or gpu
+  --accelerator gpu   # use cpu if no GPU available
 
 # Multiple models in one pass (columns appended sequentially)
 openadmet predict \
@@ -28,7 +30,8 @@ openadmet predict \
   --input-col OPENADMET_SMILES \
   --model-dir model_a/ \
   --model-dir model_b/ \
-  --output-csv predictions.csv
+  --output-csv predictions.csv \
+  --accelerator gpu
 ```
 
 Accepted input formats: `.csv`, `.parquet`, `.sdf`. For SDF files, `--input-col` must match the SMILES property name in the SDF.
@@ -45,7 +48,7 @@ df = predict(
     model_dir="anvil_training_2025-06-13_a1b2c3",  # str, Path, or list of either
     write_csv=True,
     output_csv="predictions.csv",
-    accelerator="cpu",            # "cpu" or "gpu"
+    accelerator="gpu",            # "gpu" recommended; "cpu" if no GPU available
 )
 
 # Manual model loading for custom inference
