@@ -13,6 +13,7 @@ The Anvil workflow is OpenADMET's YAML-driven ML pipeline for training molecular
 - [`fine_tuning.md`](fine_tuning.md) — `param_path`/`serial_path` and `from_foundation` fine-tuning
 - [`production_models.md`](production_models.md) — No-split training for deployment
 - [`inference.md`](inference.md) — `openadmet predict` CLI and Python API
+- [`model_comparison.md`](model_comparison.md) — Training multiple variants and `openadmet compare` (statistical tests)
 
 ## Step 1 — Gather Requirements
 
@@ -312,7 +313,8 @@ Output contains: `anvil_recipe.yaml`, `recipe_components/`, `data/`, model files
 
 For inference on new molecules → read [`inference.md`](inference.md).  
 For production (no-split) models → read [`production_models.md`](production_models.md).  
-For fine-tuning from a prior run → read [`fine_tuning.md`](fine_tuning.md).
+For fine-tuning from a prior run → read [`fine_tuning.md`](fine_tuning.md).  
+For comparing multiple models → read [`model_comparison.md`](model_comparison.md).
 
 ## Common Mistakes
 

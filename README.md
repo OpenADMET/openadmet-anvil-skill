@@ -91,6 +91,7 @@ openadmet-anvil-skill/
 ├── fine_tuning.md          # param_path/serial_path and from_foundation fine-tuning
 ├── production_models.md    # no-split training for deployment
 ├── inference.md            # openadmet predict CLI and Python API
+├── model_comparison.md     # training multiple variants and openadmet compare
 └── README.md               # this file
 ```
 
