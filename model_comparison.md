@@ -12,6 +12,82 @@ Anvil has a built-in comparison workflow (`openadmet compare`) that runs post-ho
    └── produces plots + optional PDF report with statistical tests
 ```
 
+## Designing a fair comparison
+
+A comparison is only meaningful if the differences in metrics are caused by the thing you changed, not by incidental differences in experimental setup. Before writing any recipes, decide what you are testing and lock everything else down.
+
+### Vary one dimension at a time
+
+| Comparison goal | What to vary | What to lock down |
+|-----------------|-------------|-------------------|
+| Model architecture | `procedure.model` | featurizer, splitter, CV params, dataset |
+| Featurization | `procedure.feat` | model, splitter, CV params, dataset |
+| Split strategy | `procedure.split` | model, featurizer, CV params, dataset |
+| Sklearn vs DL | `procedure.model` + `procedure.train` | featurizer where compatible, splitter, CV params |
+
+### Lock down the split and CV parameters
+
+The cross-validation results are only statistically comparable if every recipe uses the **same splitter type, the same `random_state`, and the same `n_splits`/`n_repeats`**. Mixing a 5×5 CV on one model with a 3×3 on another produces incomparable variance estimates and will make the Tukey HSD meaningless.
+
+```yaml
+# This block must be IDENTICAL across every recipe in a comparison
+procedure:
+  split:
+    type: ScaffoldSplitter   # same type
+    params:
+      random_state: 42       # same seed
+      train_size: 0.8
+      val_size: 0.0
+      test_size: 0.2
+
+report:
+  eval:
+    - type: RegressionMetrics
+      params: {}
+    - type: SKLearnRepeatedKFoldCrossValidation
+      params:
+        n_splits: 5          # same
+        n_repeats: 5         # same
+        random_state: 42     # same
+        pXC50: true
+        axes_labels: [True pAC50, Predicted pAC50]
+        title: "True vs Predicted pAC50"
+```
+
+### Use ScaffoldSplitter for rigorous comparisons
+
+`ShuffleSplitter` can flatter models that memorise cluster membership — if easy clusters land in the test set, all models look better and the ranking is less stable. `ScaffoldSplitter` (Bemis-Murcko scaffold-based) forces generalisation to unseen scaffolds and produces more conservative, reproducible rankings.
+
+Use `ShuffleSplitter` only for quick sanity checks. For any comparison you intend to report or act on, use `ScaffoldSplitter` or `MaxDissimilaritySplitter`.
+
+### Use enough CV repeats
+
+5 splits × 5 repeats (25 total evaluations) is the standard. Fewer repeats give the post-hoc tests less power to detect real differences:
+
+| n_splits × n_repeats | Power | Notes |
+|---------------------|-------|-------|
+| 5 × 1 | Low | Acceptable for quick screening only |
+| 5 × 3 | Moderate | Minimum for actionable results |
+| 5 × 5 | Good | Standard; recommended for comparisons |
+| 10 × 5 | High | Use when datasets are small and variance is high |
+
+### Concrete recipe layout
+
+One recipe per variant; only `procedure.feat` and `procedure.model` differ:
+
+```
+comparison/
+├── shared_split_eval.yaml   # document the locked-down blocks for reference
+├── lgbm_recipe.yaml         # FeatureConcatenator + LGBMRegressorModel
+├── rf_recipe.yaml           # FeatureConcatenator + RFRegressorModel
+├── xgb_recipe.yaml          # FeatureConcatenator + XGBRegressorModel
+└── chemprop_recipe.yaml     # ChemPropFeaturizer + ChemPropModel (requires DL trainer)
+```
+
+In each recipe, `data:`, `procedure.split:`, and `report.eval:` are **copy-pasted identically**. Only `procedure.feat:`, `procedure.model:`, and `procedure.train:` change.
+
+> **DL vs sklearn in the same comparison**: ChemProp requires `val_size > 0` for early stopping and uses `PytorchLightningRepeatedKFoldCrossValidation` rather than `SKLearnRepeatedKFoldCrossValidation`. These two CV evaluators both write `cross_validation_metrics.json` in a compatible format, so `openadmet compare` can read both. Use Mode B (`--model-stats-fns`) if mixing evaluator types.
+
 ## Step 1 — Train each variant
 
 Run `openadmet anvil` for each recipe. Use a consistent `--output-dir` prefix and informative `--tag` so outputs are easy to find:
