@@ -420,6 +420,9 @@ report:
 ```
 
 ### Deep Learning Regression (ChemProp + CheMeleon, single-task, GPU)
+
+> **Before filling in model and trainer values**: read the canonical recipe from optimus-prime — see the [Canonical Hyperparameter Reference](#canonical-hyperparameter-reference--read-from-optimus-prime) section. Copy `model.params` and `train.params` verbatim from `canonical_recipes/single_task/chemeleon/chemeleon.yaml`.
+
 ```yaml
 metadata:
   driver: pytorch
@@ -432,10 +435,7 @@ procedure:
     params:
       n_tasks: 1               # must equal len(target_cols)
       from_foundation: chemeleon  # default: use CheMeleon pre-trained MPNN encoder
-      ffn_hidden_dim: 1024
-      ffn_num_layers: 4
-      dropout: 0.2
-      batch_norm: true
+      # remaining params: copy from canonical_recipes/single_task/chemeleon/chemeleon.yaml
   split:
     type: ShuffleSplitter
     params:
@@ -447,13 +447,7 @@ procedure:
     type: LightningTrainer
     params:
       accelerator: gpu         # use "cpu" if no GPU
-      max_epochs: 50
-      early_stopping: true
-      early_stopping_patience: 10
-      early_stopping_mode: min
-      early_stopping_min_delta: 0.001
-      monitor_metric: val_loss
-      use_wandb: false
+      # remaining params: copy from canonical_recipes/single_task/chemeleon/chemeleon.yaml
 report:
   eval:
     - type: RegressionMetrics
@@ -488,32 +482,36 @@ This section covers all knobs available for `ChemPropModel` and `LightningTraine
 | `normalized_targets` | `True` | Standardise targets before training; predictions are unscaled automatically |
 | `from_foundation` | `null` | `"chemeleon"` to initialise MPNN weights from the CheMeleon foundation model (downloads `~/.chemprop/chemeleon_mp.pt` on first use); or a local path to a `.pt` file. **Overrides `depth`, `message_hidden_dim`, `messages`, and `aggregation`** |
 
-**Recommended architecture (default — CheMeleon foundation model):**
+**Recommended architecture — read values from optimus-prime:**
+
+Do not hardcode values here. Before writing model params, read the canonical recipe from optimus-prime (see [Canonical Hyperparameter Reference](#canonical-hyperparameter-reference--read-from-optimus-prime) below). The parameter keys to populate are:
+
 ```yaml
 model:
   type: ChemPropModel
   params:
-    n_tasks: 1
-    from_foundation: chemeleon  # pre-trained MPNN; overrides depth/message_hidden_dim/messages/aggregation
-    ffn_hidden_dim: 1024        # FFN is always trained from scratch
-    ffn_num_layers: 4
-    dropout: 0.2
-    batch_norm: true
+    n_tasks: <from your recipe>
+    from_foundation: chemeleon  # default — overrides depth/message_hidden_dim/messages/aggregation
+    ffn_hidden_dim: <from optimus-prime>
+    ffn_num_layers: <from optimus-prime>
+    dropout: <from optimus-prime>
+    batch_norm: <from optimus-prime>
 ```
 
-**Training from scratch (no foundation model):**
+**Training from scratch (no foundation model) — read values from optimus-prime:**
+
 ```yaml
 model:
   type: ChemPropModel
   params:
-    n_tasks: 1
+    n_tasks: <from your recipe>
     messages: bond
-    depth: 4
-    message_hidden_dim: 2048
-    ffn_hidden_dim: 1024
-    ffn_num_layers: 4
-    dropout: 0.2
-    batch_norm: true
+    depth: <from optimus-prime>
+    message_hidden_dim: <from optimus-prime>
+    ffn_hidden_dim: <from optimus-prime>
+    ffn_num_layers: <from optimus-prime>
+    dropout: <from optimus-prime>
+    batch_norm: <from optimus-prime>
 ```
 
 **Lightweight / CPU-friendly configuration:**
@@ -598,17 +596,20 @@ model:
 | `fast_dev_run` | `False` | `True` runs one batch — use to verify recipe before full training |
 | `limit_train_batches` | `1.0` | Float (fraction) or int (count) — useful for debugging |
 
-**Production-grade trainer (optimus-prime default):**
+**Production-grade trainer — read values from optimus-prime:**
+
+Read `max_epochs` and early stopping settings from the canonical recipe (see [Canonical Hyperparameter Reference](#canonical-hyperparameter-reference--read-from-optimus-prime)). The structure is:
+
 ```yaml
 train:
   type: LightningTrainer
   params:
-    accelerator: gpu
-    max_epochs: 50
+    accelerator: gpu                        # or "cpu"/"mps"/"auto"
+    max_epochs: <from optimus-prime>
     early_stopping: true
-    early_stopping_patience: 10
+    early_stopping_patience: <from optimus-prime>
     early_stopping_mode: min
-    early_stopping_min_delta: 0.001
+    early_stopping_min_delta: <from optimus-prime>
     monitor_metric: val_loss
     use_wandb: false
 ```
@@ -654,23 +655,23 @@ procedure:
       ffn_layers: 0           # 0 = train all FFN layers; N = freeze first N layers
 ```
 
-### Canonical Hyperparameter Reference (optimus-prime)
+### Canonical Hyperparameter Reference — Read from optimus-prime
 
-The following configurations come directly from the optimus-prime canonical recipes and represent validated production hyperparameters. **Start here before tuning.**
+**Do not guess or invent DL hyperparameter values.** The source of truth is the [optimus-prime](https://github.com/OpenADMET/optimus-prime) repository. Before writing any DL recipe, read the relevant canonical file and copy the values directly — do not use values from memory or from this skill, as they may be stale.
 
-| Recipe | Architecture | `depth` | `message_hidden_dim` | `ffn_hidden_dim` | `ffn_num_layers` | `dropout` | `max_epochs` |
-|--------|-------------|---------|----------------------|------------------|------------------|-----------|-------------|
-| `single_task/chemeleon` ⭐ | CheMeleon (default) | — (overridden) | — | 1024 | 4 | 0.2 | 50 |
-| `multitask/chemeleon` ⭐ | CheMeleon MT (default) | — (overridden) | — | 1024 | 4 | 0.2 | 50 |
-| `single_task/chemprop` | ChemProp from scratch | 4 | 2048 | 1024 | 4 | 0.2 | 50 |
-| `multitask/chemprop` | ChemProp MT from scratch | 4 | 2048 | 1024 | 4 | 0.2 | 50 |
+| Scenario | File to read |
+|----------|-------------|
+| Single-task, CheMeleon (default) ⭐ | `canonical_recipes/single_task/chemeleon/chemeleon.yaml` |
+| Multitask, CheMeleon ⭐ | `canonical_recipes/multitask/chemeleon/chemeleon.yaml` |
+| Single-task, ChemProp from scratch | `canonical_recipes/single_task/chemprop/chemprop.yaml` |
+| Multitask, ChemProp from scratch | `canonical_recipes/multitask/chemprop/chemprop.yaml` |
 
-All canonical DL recipes use:
-- `messages: bond`, `batch_norm: true`, `scheduler: noam` (default)
-- `LightningTrainer` with `accelerator: gpu`, `early_stopping: true`, `patience: 10`
-- `ShuffleSplitter` with `train_size: 0.7 / val_size: 0.1 / test_size: 0.2`
+**At recipe-writing time:**
+1. Check whether optimus-prime is cloned locally — it is typically at `../optimus-prime/` relative to `openadmet-toolkit` (full path: `/store/projects/OpenADMET/openadmet-toolkit/optimus-prime/`).
+2. If available locally, use the Read tool to open the relevant YAML above and copy the `model.params` and `train.params` blocks verbatim.
+3. If not available locally, fetch the raw file from `https://github.com/OpenADMET/optimus-prime` and copy from there.
 
-> Always check `canonical_recipes/` in the [optimus-prime repo](https://github.com/OpenADMET/optimus-prime) for the most up-to-date validated hyperparameters before starting a new model build.
+This ensures the recipe always uses the currently validated production hyperparameters rather than whatever was current when this skill was written.
 
 ### Ensemble Regression with Uncertainty (sklearn)
 ```yaml
