@@ -419,7 +419,7 @@ report:
         title: "True vs Predicted pAC50"
 ```
 
-### Deep Learning Regression (ChemProp, single-task, GPU)
+### Deep Learning Regression (ChemProp + CheMeleon, single-task, GPU)
 ```yaml
 metadata:
   driver: pytorch
@@ -430,15 +430,12 @@ procedure:
   model:
     type: ChemPropModel
     params:
-      messages: bond
       n_tasks: 1               # must equal len(target_cols)
-      depth: 4
+      from_foundation: chemeleon  # default: use CheMeleon pre-trained MPNN encoder
       ffn_hidden_dim: 1024
       ffn_num_layers: 4
-      message_hidden_dim: 2048
       dropout: 0.2
       batch_norm: true
-      from_foundation: null    # set to "chemeleon" to fine-tune from foundation model
   split:
     type: ShuffleSplitter
     params:
@@ -491,7 +488,20 @@ This section covers all knobs available for `ChemPropModel` and `LightningTraine
 | `normalized_targets` | `True` | Standardise targets before training; predictions are unscaled automatically |
 | `from_foundation` | `null` | `"chemeleon"` to initialise MPNN weights from the CheMeleon foundation model (downloads `~/.chemprop/chemeleon_mp.pt` on first use); or a local path to a `.pt` file. **Overrides `depth`, `message_hidden_dim`, `messages`, and `aggregation`** |
 
-**Recommended architecture (optimus-prime default):**
+**Recommended architecture (default — CheMeleon foundation model):**
+```yaml
+model:
+  type: ChemPropModel
+  params:
+    n_tasks: 1
+    from_foundation: chemeleon  # pre-trained MPNN; overrides depth/message_hidden_dim/messages/aggregation
+    ffn_hidden_dim: 1024        # FFN is always trained from scratch
+    ffn_num_layers: 4
+    dropout: 0.2
+    batch_norm: true
+```
+
+**Training from scratch (no foundation model):**
 ```yaml
 model:
   type: ChemPropModel
@@ -519,20 +529,6 @@ model:
     ffn_num_layers: 2
     dropout: 0.0
     batch_norm: false
-```
-
-**CheMeleon foundation model fine-tuning:**
-```yaml
-model:
-  type: ChemPropModel
-  params:
-    n_tasks: 1
-    messages: bond           # will be overridden by foundation model
-    from_foundation: chemeleon  # downloads MPNN weights from Zenodo on first use
-    ffn_hidden_dim: 1024     # FFN is always trained from scratch
-    ffn_num_layers: 4
-    dropout: 0.2
-    batch_norm: true
 ```
 
 ### ChemPropModel — Learning Rate Parameters
@@ -664,10 +660,10 @@ The following configurations come directly from the optimus-prime canonical reci
 
 | Recipe | Architecture | `depth` | `message_hidden_dim` | `ffn_hidden_dim` | `ffn_num_layers` | `dropout` | `max_epochs` |
 |--------|-------------|---------|----------------------|------------------|------------------|-----------|-------------|
+| `single_task/chemeleon` ⭐ | CheMeleon (default) | — (overridden) | — | 1024 | 4 | 0.2 | 50 |
+| `multitask/chemeleon` ⭐ | CheMeleon MT (default) | — (overridden) | — | 1024 | 4 | 0.2 | 50 |
 | `single_task/chemprop` | ChemProp from scratch | 4 | 2048 | 1024 | 4 | 0.2 | 50 |
-| `single_task/chemeleon` | CheMeleon fine-tune | — (overridden) | — | 1024 | 4 | 0.2 | 50 |
 | `multitask/chemprop` | ChemProp MT from scratch | 4 | 2048 | 1024 | 4 | 0.2 | 50 |
-| `multitask/chemeleon` | CheMeleon MT fine-tune | — (overridden) | — | 1024 | 4 | 0.2 | 50 |
 
 All canonical DL recipes use:
 - `messages: bond`, `batch_norm: true`, `scheduler: noam` (default)
