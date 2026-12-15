@@ -87,16 +87,28 @@ Show a table summarizing every repo before taking any write action:
 
 ## Step 3 — Create Draft Releases
 
-For each confirmed repository (in the release order above), create a **draft** release with auto-generated release notes:
+For each confirmed repository (in the release order above), create a **draft** release:
 
-```bash
-gh release create "vX.Y.Z" \
-  --repo "OpenADMET/<repo>" \
-  --target main \
-  --title "vX.Y.Z" \
-  --generate-notes \
-  --draft
-```
+- **Repos with new commits (`ahead_by > 0`)**: use `--generate-notes`:
+  ```bash
+  gh release create "vX.Y.Z" \
+    --repo "OpenADMET/<repo>" \
+    --target main \
+    --title "vX.Y.Z" \
+    --generate-notes \
+    --draft
+  ```
+- **Repos with 0 new commits (`ahead_by == 0`, synchronized stack release)**: do **not** use `--generate-notes` — when `main` points to the same commit as `<prev_tag>`, GitHub falls back to the release *before* `<prev_tag>` and duplicates the previous release's PRs. Pass explicit `--notes` instead:
+  ```bash
+  gh release create "vX.Y.Z" \
+    --repo "OpenADMET/<repo>" \
+    --target main \
+    --title "vX.Y.Z" \
+    --notes "Synchronized \`vX.Y.Z\` OpenADMET stack release — no changes since \`<prev_tag>\`.
+
+  **Full Changelog**: https://github.com/OpenADMET/<repo>/compare/<prev_tag>...vX.Y.Z" \
+    --draft
+  ```
 
 Add `--prerelease` if cutting a prerelease.
 
@@ -150,4 +162,4 @@ gh workflow run make_installer.yaml --repo OpenADMET/openadmet-demos --ref "vX.Y
 - **Missing `v` prefix**: Use `v0.4.0`, not `0.4.0`.
 - **Releasing `openadmet-demos` too early**: Cut `openadmet-toolkit` and `openadmet-models` first so any environment or notebook updates in `openadmet-demos` reflect the final code.
 - **Ignoring stale `optimus-prime` recipe validation**: Verify `validate-recipes.yaml` passes against the current `openadmet-models` `main` before tagging.
-- **No-change repos**: Never silently skip or silently tag a repo with 0 commits — surface it in the dry-run summary and let the user decide.
+- **No-change repos**: Never silently skip or silently tag a repo with 0 commits — surface it in the dry-run summary and let the user decide. If tagging a 0-commit repo, use explicit `--notes` instead of `--generate-notes` so GitHub does not duplicate the prior release's PRs.
