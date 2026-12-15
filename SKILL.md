@@ -1,6 +1,6 @@
 ---
 name: openadmet-anvil
-description: Design, write, and run OpenADMET Anvil workflows for ADMET/molecular property ML model training. Use when the user asks to train a model, write an Anvil recipe, set up a property prediction pipeline, or benchmark model architectures. Covers sklearn and deep learning workflows, single-task and multitask, ensemble and single-model configurations.
+description: Design, write, and run OpenADMET Anvil workflows for ADMET/molecular property ML model training, and cut coordinated releases across the core OpenADMET software repositories. Use when the user asks to train a model, write an Anvil recipe, set up a property prediction pipeline, benchmark model architectures, or cut releases of OpenADMET software. Covers sklearn and deep learning workflows, single-task and multitask, ensemble and single-model configurations, and multi-repo GitHub releases.
 allowed-tools: WebFetch(https://raw.githubusercontent.com/OpenADMET/*)
 ---
 
@@ -15,6 +15,7 @@ The Anvil workflow is OpenADMET's YAML-driven ML pipeline for training molecular
 - [`inference.md`](inference.md) — `openadmet predict` CLI and Python API
 - [`model_comparison.md`](model_comparison.md) — Training multiple variants and `openadmet compare` (statistical tests)
 - [`docker.md`](docker.md) — Running Anvil in the official Docker image (`ghcr.io/openadmet/openadmet-models:main`)
+- [`releases.md`](releases.md) — Cutting coordinated GitHub releases across the core OpenADMET software stack (`openadmet-toolkit`, `data-catalogs`, `optimus-prime`, `openadmet-models`, `openadmet-demos`)
 
 ## Step 1 — Gather Requirements
 
@@ -315,7 +316,8 @@ Output contains: `anvil_recipe.yaml`, `recipe_components/`, `data/`, model files
 For inference on new molecules → read [`inference.md`](inference.md).  
 For production (no-split) models → read [`production_models.md`](production_models.md).  
 For fine-tuning from a prior run → read [`fine_tuning.md`](fine_tuning.md).  
-For comparing multiple models → read [`model_comparison.md`](model_comparison.md).
+For comparing multiple models → read [`model_comparison.md`](model_comparison.md).  
+For cutting releases of OpenADMET software → read [`releases.md`](releases.md).
 
 ## Common Mistakes
 
