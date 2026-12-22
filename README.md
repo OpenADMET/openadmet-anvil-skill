@@ -13,7 +13,6 @@ When active, Claude understands the full Anvil recipe format and will:
 - Provide deep learning hyperparameter guidance and point to [optimus-prime](https://github.com/OpenADMET/optimus-prime) canonical recipes
 - Cover inference (`openadmet predict`) including active learning acquisition functions
 - Guide production no-split model training
-- Cut coordinated GitHub releases across the core OpenADMET repositories (dry-run audit, draft releases, and confirmation-gated publishing)
 
 ## Requirements
 
@@ -81,8 +80,6 @@ Or just describe what you want — Claude will trigger the skill when the reques
 
 > "I want a production no-split model for deployment"
 
-> "Cut the v0.4.0 release across the OpenADMET repositories"
-
 ---
 
 ## Skill structure
@@ -96,7 +93,6 @@ openadmet-anvil-skill/
 ├── inference.md            # openadmet predict CLI and Python API
 ├── model_comparison.md     # training multiple variants and openadmet compare
 ├── docker.md               # running in the official Docker image
-├── releases.md             # coordinated multi-repo GitHub release workflow
 └── README.md               # this file
 ```
 
@@ -114,5 +110,4 @@ openadmet-anvil-skill/
 | DL hyperparameters | All `ChemPropModel` and `LightningTrainer` params, LR scheduling, weight freezing, CheMeleon fine-tuning |
 | Inference | `openadmet predict` CLI and Python API, output column naming, acquisition functions (UCB/EI/PI) |
 | Production models | No-split training, two-stage workflow, DL `max_epochs` selection |
-| Software releases | Coordinated dry-run, draft, and publish workflow across the 5 core OpenADMET repos |
 | Common mistakes | The runtime `ValueError`s that are easy to hit |
